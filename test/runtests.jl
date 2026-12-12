@@ -97,7 +97,9 @@ end
                 @test all(v -> v isa AbstractVector, values(vertex_attributes(msh1)))
                 @test faces(msh) == faces(msh1)
                 @test coordinates(msh) == coordinates(msh1)
-                @test normals(msh) == normals(msh1)
+                T = eltype(eltype(msh.normal)) # Get number type to set tolerance 
+                tol_level = eps(T)*100 # 2 orders higher than eps of type
+                @test isapprox(normals(msh), normals(msh1); atol=tol_level)
             end
 
             msh = load(joinpath(tf, "binary_stl_from_solidworks.STL"))

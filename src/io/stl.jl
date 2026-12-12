@@ -1,3 +1,16 @@
+function _trinormal(v1, v2, v3)
+    # using GeometryBasics.LinearAlgegra
+    # c = cross(v2-v1, v3-v1)
+    # return c./norm(c)
+
+    a = v2-v1 # 1st edge vector
+    b = v3-v1 # 3rd edge vector
+    # Cross product points along normal vector
+    c = typeof(v1)(a[2]*b[3]-a[3]*b[2], a[3]*b[1]-a[1]*b[3], a[1]*b[2]-a[2]*b[1]) 
+    return c /= sqrt(c[1]^2 + c[2]^2 + c[3]^2) # Normalise to form normal vector
+end
+
+
 function save(f::Stream{format"STL_ASCII"}, mesh::AbstractMesh)
     io = stream(f)
     points = decompose(Point3f, mesh)
@@ -11,9 +24,10 @@ function save(f::Stream{format"STL_ASCII"}, mesh::AbstractMesh)
     write(io,"solid vcg\n")
     # write the data
     for i = 1:n_faces
-        f = faces[i]
-        n = normals[f][1] # TODO: properly compute normal(f)
-        v1, v2, v3 = points[f]
+        f = faces[i]        
+        v1, v2, v3 = points[f]       
+        n = _trinormal(v1, v2, v3)
+
         @printf io "  facet normal %e %e %e\n" n[1] n[2] n[3]
         write(io,"    outer loop\n")
 
@@ -44,8 +58,8 @@ function save(f::Stream{format"STL_BINARY"}, mesh::AbstractMesh)
     write(io, UInt32(n_faces)) # write triangle count
     for i = 1:n_faces
         f = faces[i]
-        n = normals[f][1] # TODO: properly compute normal(f)
         triangle = points[f]
+        n = _trinormal(triangle[1], triangle[2], triangle[3])
         foreach(j-> write(io, n[j]), 1:3)
         for point in triangle
             foreach(p-> write(io, p), point)
@@ -86,7 +100,6 @@ function load(fs::Stream{format"STL_BINARY"}; facetype=GLTriangleFace,
 
     return Mesh(vertices, faces; normal = normals)
 end
-
 
 
 function load(fs::Stream{format"STL_ASCII"}; facetype=GLTriangleFace,
