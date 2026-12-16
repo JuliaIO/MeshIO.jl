@@ -2,13 +2,13 @@ function parseGtsLine( s::AbstractString, C, T=eltype(C) )
     firstInd = findfirst( isequal(' '), s )
     secondInd = findnext( isequal(' '), s, firstInd+1 )
     firstNum = parse( T, s[1:firstInd] )
-    if secondInd != nothing
+    if isnothing(secondInd)
+        secondNum = parse( T, s[firstInd:end] )
+        return C([firstNum, secondNum])
+    else
         secondNum = parse( T, s[firstInd:secondInd] )
         thirdNum = parse( T, s[secondInd:end] )
         return C([firstNum, secondNum, thirdNum])
-    else
-        secondNum = parse( T, s[firstInd:end] )
-        return C([firstNum, secondNum])
     end
 end
 

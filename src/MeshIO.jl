@@ -4,7 +4,7 @@ using GeometryBasics
 using ColorTypes
 using Printf
 
-using GeometryBasics: raw, value, decompose_normals, convert_simplex
+using GeometryBasics: raw, value, decompose_normals, convert_simplex, orthogonal_vector
 using FileIO: FileIO, @format_str, Stream, File, stream, skipmagic
 
 import Base.show
